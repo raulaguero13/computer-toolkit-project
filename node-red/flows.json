@@ -1,0 +1,146 @@
+[
+    {
+        "id": "4d1fc4190ce38f92",
+        "type": "tab",
+        "label": "Flujo 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "2902b4d5bb05dbc0",
+        "type": "serial in",
+        "z": "4d1fc4190ce38f92",
+        "name": "",
+        "serial": "cbaed22edbbd5d18",
+        "x": 420,
+        "y": 340,
+        "wires": [
+            [
+                "310c473f0970e186",
+                "d9cee37e3d57c71f"
+            ]
+        ]
+    },
+    {
+        "id": "310c473f0970e186",
+        "type": "debug",
+        "z": "4d1fc4190ce38f92",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 680,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "d9cee37e3d57c71f",
+        "type": "function",
+        "z": "4d1fc4190ce38f92",
+        "name": "function 1",
+        "func": "// Validate one serial line and route it by message type.\n// Output 1: sensor, Output 2: round, Output 3: ack.\n// Malformed or out-of-range lines are discarded and counted.\n\nfunction discard() {\n    let n = (flow.get(\"discarded\") || 0) + 1;\n    flow.set(\"discarded\", n);\n    node.status({ fill: \"red\", shape: \"dot\", text: \"discarded: \" + n });\n    return null;\n}\n\nfunction isNum(v, min, max) {\n    return typeof v === \"number\" && isFinite(v) && v >= min && v <= max;\n}\n\nconst SIDES = [\"LEFT\", \"CENTER\", \"RIGHT\"];\n\nlet data;\ntry {\n    data = JSON.parse(String(msg.payload).trim());\n} catch (e) {\n    return discard();            // not valid JSON (e.g. cut line)\n}\nif (data === null || typeof data !== \"object\") return discard();\n\nmsg.payload = data;\nmsg.topic = data.type;\nmsg.ts = Date.now();             // timestamp added by Node-RED\n\nif (data.type === \"sensor\") {\n    if (isNum(data.temp, -10, 60) && isNum(data.hum, 0, 100) &&\n        isNum(data.ldr, 0, 1023)) {\n        return [msg, null, null];\n    }\n} else if (data.type === \"round\") {\n    if (SIDES.includes(data.target) &&\n        (SIDES.includes(data.answer) || data.answer === \"NONE\") &&\n        isNum(data.ms, 0, 10000) && isNum(data.limit, 1, 10000) &&\n        (data.result === \"SAVE\" || data.result === \"GOAL\")) {\n        return [null, msg, null];\n    }\n} else if (data.type === \"ack\") {\n    if (typeof data.cmd === \"string\" && isNum(data.value, -100000, 100000)) {\n        return [null, null, msg];\n    }\n}\nreturn discard();                // unknown type or invalid fields",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 660,
+        "y": 240,
+        "wires": [
+            [
+                "18ccb250d4374ffc"
+            ],
+            [
+                "d2c8dc89284e1953"
+            ],
+            [
+                "f8213b8d2266be0f"
+            ]
+        ]
+    },
+    {
+        "id": "18ccb250d4374ffc",
+        "type": "debug",
+        "z": "4d1fc4190ce38f92",
+        "name": "sensor",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 810,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "d2c8dc89284e1953",
+        "type": "debug",
+        "z": "4d1fc4190ce38f92",
+        "name": "round",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 830,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "f8213b8d2266be0f",
+        "type": "debug",
+        "z": "4d1fc4190ce38f92",
+        "name": "ack",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 810,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "cbaed22edbbd5d18",
+        "type": "serial-port",
+        "name": "Arduino serial in",
+        "serialport": "COM3",
+        "serialbaud": "9600",
+        "databits": 8,
+        "parity": "none",
+        "stopbits": 1,
+        "waitfor": "",
+        "dtr": "none",
+        "rts": "none",
+        "cts": "none",
+        "dsr": "none",
+        "newline": "\\n",
+        "bin": "false",
+        "out": "char",
+        "addchar": "",
+        "responsetimeout": 10000
+    },
+    {
+        "id": "eb66c87bc5e1a6fa",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-node-serialport": "2.1.1"
+        }
+    }
+]
