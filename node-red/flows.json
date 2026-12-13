@@ -14,7 +14,7 @@
         "name": "",
         "serial": "cbaed22edbbd5d18",
         "x": 420,
-        "y": 340,
+        "y": 800,
         "wires": [
             [
                 "310c473f0970e186",
@@ -27,7 +27,7 @@
         "type": "debug",
         "z": "4d1fc4190ce38f92",
         "name": "debug 1",
-        "active": true,
+        "active": false,
         "tosidebar": true,
         "console": false,
         "tostatus": false,
@@ -35,7 +35,7 @@
         "statusVal": "",
         "statusType": "auto",
         "x": 680,
-        "y": 360,
+        "y": 820,
         "wires": []
     },
     {
@@ -51,13 +51,18 @@
         "finalize": "",
         "libs": [],
         "x": 660,
-        "y": 240,
+        "y": 700,
         "wires": [
             [
-                "18ccb250d4374ffc"
+                "18ccb250d4374ffc",
+                "483bfcd4beef2296",
+                "17d07b742bd71a27",
+                "b061713cd8280bf6",
+                "4f5b5b889052b629"
             ],
             [
-                "d2c8dc89284e1953"
+                "d2c8dc89284e1953",
+                "99d0b38c23291514"
             ],
             [
                 "f8213b8d2266be0f"
@@ -77,8 +82,8 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 810,
-        "y": 160,
+        "x": 870,
+        "y": 640,
         "wires": []
     },
     {
@@ -95,7 +100,7 @@
         "statusVal": "",
         "statusType": "auto",
         "x": 830,
-        "y": 220,
+        "y": 680,
         "wires": []
     },
     {
@@ -112,7 +117,761 @@
         "statusVal": "",
         "statusType": "auto",
         "x": 810,
+        "y": 740,
+        "wires": []
+    },
+    {
+        "id": "483bfcd4beef2296",
+        "type": "function",
+        "z": "4d1fc4190ce38f92",
+        "name": "LDR convert",
+        "func": "// Convert raw LDR (0-1023) into a relative light level (0-100 %).\n// Output 1: percent for the gauge, Output 2: raw value for display.\nconst raw = msg.payload.ldr;\nconst percent = Math.round(raw / 1023 * 1000) / 10;   // one decimal\n\nreturn [\n    { topic: \"ldr_percent\", payload: percent, ts: msg.ts },\n    { topic: \"ldr_raw\", payload: raw, ts: msg.ts }\n];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 670,
+        "y": 560,
+        "wires": [
+            [
+                "bc65d5598af1a8a1"
+            ],
+            [
+                "d9a22213173d9255"
+            ]
+        ]
+    },
+    {
+        "id": "bc65d5598af1a8a1",
+        "type": "ui-gauge",
+        "z": "4d1fc4190ce38f92",
+        "name": "Light level",
+        "group": "b4df584619e4034d",
+        "order": 3,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Light level",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "%",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#5cd65c",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "4",
+                "color": "#ffc800",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "7",
+                "color": "#ea5353",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "100",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 880,
+        "y": 520,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "d9a22213173d9255",
+        "type": "ui-text",
+        "z": "4d1fc4190ce38f92",
+        "group": "b4df584619e4034d",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "name": "LDR raw (0-1023)",
+        "label": "LDR raw (0-1023)",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 890,
+        "y": 560,
+        "wires": []
+    },
+    {
+        "id": "17d07b742bd71a27",
+        "type": "function",
+        "z": "4d1fc4190ce38f92",
+        "name": "Split temp/hum",
+        "func": "// Split a sensor message into temperature (output 1) and humidity (output 2).\nreturn [\n    { topic: \"temp\", payload: msg.payload.temp, ts: msg.ts },\n    { topic: \"hum\", payload: msg.payload.hum, ts: msg.ts }\n];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 520,
+        "y": 520,
+        "wires": [
+            [
+                "e1f46f435e28548d",
+                "5dd0b66a79123481"
+            ],
+            [
+                "0477b40ce261726d"
+            ]
+        ]
+    },
+    {
+        "id": "0477b40ce261726d",
+        "type": "ui-gauge",
+        "z": "4d1fc4190ce38f92",
+        "name": "Humidity",
+        "group": "f4897f0ecc5202f4",
+        "order": 2,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Humidity",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "%",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#5cd65c",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "4",
+                "color": "#ffc800",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "7",
+                "color": "#ea5353",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "100",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 780,
+        "y": 440,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "e1f46f435e28548d",
+        "type": "ui-gauge",
+        "z": "4d1fc4190ce38f92",
+        "name": "Temperature",
+        "group": "f4897f0ecc5202f4",
+        "order": 1,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Temperature",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "ºC",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#5cd65c",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "4",
+                "color": "#ffc800",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "7",
+                "color": "#ea5353",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "50",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 770,
+        "y": 320,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "5dd0b66a79123481",
+        "type": "ui-chart",
+        "z": "4d1fc4190ce38f92",
+        "group": "22bbb8765e48133f",
+        "name": "Temperature history",
+        "label": "Chart",
+        "order": 5,
+        "chartType": "line",
+        "category": "topic",
+        "categoryType": "msg",
+        "xAxisLabel": "",
+        "xAxisProperty": "",
+        "xAxisPropertyType": "timestamp",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "",
+        "yAxisProperty": "payload",
+        "yAxisPropertyType": "msg",
+        "ymin": "0",
+        "ymax": "50",
+        "bins": 10,
+        "action": "append",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 4,
+        "showLegend": true,
+        "removeOlder": "5",
+        "removeOlderUnit": "60",
+        "removeOlderPoints": "1200",
+        "colors": [
+            "#0095ff",
+            "#ff0000",
+            "#ff7f0e",
+            "#2ca02c",
+            "#a347e1",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": 6,
+        "height": 8,
+        "className": "",
+        "interpolation": "linear",
+        "x": 580,
+        "y": 360,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "b061713cd8280bf6",
+        "type": "function",
+        "z": "4d1fc4190ce38f92",
+        "name": "Stats (last 60 s)",
+        "func": "const WINDOW_MS = 60000;\n\nif (msg.topic === \"reset\") {\n    context.set(\"buf\", []);\n    return null;\n}\n\nconst { temp, hum, ldr } = msg.payload ?? {};\nif (![temp, hum, ldr].every(Number.isFinite)) {\n    return null;\n}\n\nconst now = Date.now();\nlet buf = context.get(\"buf\") || [];\n\nbuf.push({\n    t: now,\n    temp,\n    hum,\n    ldr: Math.round(ldr / 1023 * 1000) / 10\n});\n\nbuf = buf.filter(s =>\n    now - s.t <= WINDOW_MS &&\n    [s.temp, s.hum, s.ldr].every(Number.isFinite)\n);\ncontext.set(\"buf\", buf);\n\nfunction timeLabel(timestamp) {\n    return new Date(timestamp).toLocaleTimeString(\"es-ES\", {\n        hour: \"2-digit\",\n        minute: \"2-digit\",\n        second: \"2-digit\",\n        hour12: false\n    });\n}\n\nfunction stats(key, unit) {\n    let minSample = buf[0];\n    let maxSample = buf[0];\n    let sum = 0;\n\n    for (const sample of buf) {\n        const value = sample[key];\n        sum += value;\n\n        if (value < minSample[key]) minSample = sample;\n        if (value > maxSample[key]) maxSample = sample;\n    }\n\n    const avg = sum / buf.length;\n\n    return {\n        payload: `min ${minSample[key].toFixed(1)} ${unit} (${timeLabel(minSample.t)}) | ` +\n                 `avg ${avg.toFixed(1)} ${unit} | ` +\n                 `max ${maxSample[key].toFixed(1)} ${unit} (${timeLabel(maxSample.t)})`\n    };\n}\n\nreturn [\n    stats(\"temp\", \"°C\"),\n    stats(\"hum\", \"%\"),\n    stats(\"ldr\", \"%\")\n];",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 360,
+        "y": 300,
+        "wires": [
+            [
+                "7cb7e0e3648ec818",
+                "1c42c2af418238ce"
+            ],
+            [
+                "ed28f7fb3279eacf"
+            ],
+            [
+                "8a94259cdbc969c2"
+            ]
+        ]
+    },
+    {
+        "id": "7cb7e0e3648ec818",
+        "type": "ui-text",
+        "z": "4d1fc4190ce38f92",
+        "group": "22bbb8765e48133f",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "name": "Temp (60 s)",
+        "label": "Temp (60 s)",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 570,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "8a94259cdbc969c2",
+        "type": "ui-text",
+        "z": "4d1fc4190ce38f92",
+        "group": "22bbb8765e48133f",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "name": "Light (60 s)",
+        "label": "Light (60 s)",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 570,
+        "y": 320,
+        "wires": []
+    },
+    {
+        "id": "ed28f7fb3279eacf",
+        "type": "ui-text",
+        "z": "4d1fc4190ce38f92",
+        "group": "22bbb8765e48133f",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "Humidity (60 s)",
+        "label": "Humidity (60 s)",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 740,
         "y": 280,
+        "wires": []
+    },
+    {
+        "id": "4f5b5b889052b629",
+        "type": "function",
+        "z": "4d1fc4190ce38f92",
+        "name": "Temp Alert",
+        "func": "// Alert when temperature goes above a threshold.\n// The threshold is read from flow context so a dashboard slider can change it later.\nconst limit = flow.get(\"tempMax\") || 28;\nconst temp = msg.payload.temp;\nconst wasHot = context.get(\"hot\") || false;\nconst isHot = temp > limit;\ncontext.set(\"hot\", isHot);\n\n// Only notify when crossing the threshold, not on every message\nif (isHot && !wasHot) {\n    return {\n        payload: \"High temperature: \" + temp.toFixed(1) + \" °C (limit \" + limit + \" °C)\",\n        topic: \"Temperature alert\"\n    };\n}\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 330,
+        "y": 660,
+        "wires": [
+            [
+                "71bff8c44f1d6921"
+            ]
+        ]
+    },
+    {
+        "id": "71bff8c44f1d6921",
+        "type": "ui-notification",
+        "z": "4d1fc4190ce38f92",
+        "ui": "b40bb3ebbf75c361",
+        "position": "top right",
+        "colorDefault": true,
+        "color": "#000000",
+        "displayTime": "5",
+        "showCountdown": true,
+        "outputs": 1,
+        "allowDismiss": true,
+        "dismissText": "Close",
+        "allowConfirm": false,
+        "confirmText": "Confirm",
+        "showInput": false,
+        "inputType": "text",
+        "inputLabel": "",
+        "raw": false,
+        "className": "",
+        "name": "",
+        "x": 150,
+        "y": 580,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "d82b24eff905e174",
+        "type": "ui-slider",
+        "z": "4d1fc4190ce38f92",
+        "group": "924154f1673f2de9",
+        "name": "Temperature alert limit (°C)",
+        "label": "Temperature alert limit (°C)",
+        "tooltip": "",
+        "order": 4,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "outs": "all",
+        "topic": "topic",
+        "topicType": "msg",
+        "thumbLabel": "true",
+        "showTicks": "always",
+        "min": "20",
+        "max": "40",
+        "step": "0.5",
+        "className": "",
+        "iconPrepend": "",
+        "iconAppend": "",
+        "color": "",
+        "colorTrack": "",
+        "colorThumb": "",
+        "showTextField": false,
+        "x": 280,
+        "y": 480,
+        "wires": [
+            [
+                "212db631358e67d6"
+            ]
+        ]
+    },
+    {
+        "id": "212db631358e67d6",
+        "type": "function",
+        "z": "4d1fc4190ce38f92",
+        "name": "Set temp limit",
+        "func": "// Store the slider value in flow context so \"Temp Alert\" can read it.\nflow.set(\"tempMax\", Number(msg.payload));\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 200,
+        "y": 380,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "eab77d7ce44575ef",
+        "type": "ui-template",
+        "z": "4d1fc4190ce38f92",
+        "group": "b4df584619e4034d",
+        "page": "",
+        "ui": "",
+        "name": "LDR explanation",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "head": "",
+        "format": "<template>\n  <div class=\"ldr-note\">\n    <strong>How to read the light values</strong>\n    <p>\n      <b>Raw (0-1023):</b> the Arduino's 10-bit analog reading of the LDR.\n      <b>Percentage:</b> raw / 1023 x 100. It is a relative scale, not lux.\n      Lower values mean less light.\n    </p>\n  </div>\n</template>\n\n<style>\n.ldr-note {\n  background: #eef6ff;\n  border-left: 4px solid #1976d2;\n  padding: 8px 12px;\n  border-radius: 4px;\n  font-size: 0.9em;\n}\n</style>",
+        "noerr": 0,
+        "storeOutMessages": true,
+        "passthru": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 190,
+        "y": 180,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "23b9033c17057638",
+        "type": "serial out",
+        "z": "4d1fc4190ce38f92",
+        "name": "Serial out",
+        "serial": "cbaed22edbbd5d18",
+        "x": 160,
+        "y": 800,
+        "wires": []
+    },
+    {
+        "id": "84c33ae6906de39f",
+        "type": "inject",
+        "z": "4d1fc4190ce38f92",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "LIMIT=350",
+        "payloadType": "str",
+        "x": 140,
+        "y": 700,
+        "wires": [
+            [
+                "23b9033c17057638"
+            ]
+        ]
+    },
+    {
+        "id": "fb903c6072bf98ec",
+        "type": "ui-button",
+        "z": "4d1fc4190ce38f92",
+        "group": "924154f1673f2de9",
+        "name": "Set game limit to 350 ms",
+        "label": "Set game limit to 350 ms",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "LIMIT=350",
+        "payloadType": "str",
+        "topic": "topic",
+        "topicType": "msg",
+        "buttonColor": "",
+        "textColor": "",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "x": 210,
+        "y": 860,
+        "wires": [
+            [
+                "23b9033c17057638"
+            ]
+        ]
+    },
+    {
+        "id": "a84e0fa0a6b9d4ae",
+        "type": "ui-button",
+        "z": "4d1fc4190ce38f92",
+        "group": "22bbb8765e48133f",
+        "name": "Reset stats",
+        "label": "Reset stats",
+        "order": 4,
+        "width": 0,
+        "height": 0,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "reset",
+        "payloadType": "str",
+        "topic": "reset",
+        "topicType": "str",
+        "buttonColor": "",
+        "textColor": "",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "x": 470,
+        "y": 180,
+        "wires": [
+            [
+                "b061713cd8280bf6",
+                "e795a37c5b387764"
+            ]
+        ]
+    },
+    {
+        "id": "1c42c2af418238ce",
+        "type": "debug",
+        "z": "4d1fc4190ce38f92",
+        "name": "debug 2",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 140,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "e795a37c5b387764",
+        "type": "debug",
+        "z": "4d1fc4190ce38f92",
+        "name": "debug 3",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 500,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "9b23316d29f42ba9",
+        "type": "ui-button",
+        "z": "4d1fc4190ce38f92",
+        "group": "924154f1673f2de9",
+        "name": "Start round",
+        "label": "Start round",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "START",
+        "payloadType": "str",
+        "topic": "topic",
+        "topicType": "msg",
+        "buttonColor": "",
+        "textColor": "",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "x": 330,
+        "y": 740,
+        "wires": [
+            [
+                "23b9033c17057638"
+            ]
+        ]
+    },
+    {
+        "id": "99d0b38c23291514",
+        "type": "function",
+        "z": "4d1fc4190ce38f92",
+        "name": "Format round",
+        "func": "const r = msg.payload;\nif (r?.type !== \"round\") return null;\n\nmsg.payload = `${r.result} | ${r.ms} ms | Limit: ${r.limit} ms | Target: ${r.target} | Answer: ${r.answer}`;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1060,
+        "y": 720,
+        "wires": [
+            [
+                "a46f8f76bf039073"
+            ]
+        ]
+    },
+    {
+        "id": "a46f8f76bf039073",
+        "type": "ui-text",
+        "z": "4d1fc4190ce38f92",
+        "group": "924154f1673f2de9",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "Last Round",
+        "label": "Last Round",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 1110,
+        "y": 640,
         "wires": []
     },
     {
@@ -132,15 +891,195 @@
         "newline": "\\n",
         "bin": "false",
         "out": "char",
-        "addchar": "",
+        "addchar": "\\n",
         "responsetimeout": 10000
     },
     {
-        "id": "eb66c87bc5e1a6fa",
+        "id": "b4df584619e4034d",
+        "type": "ui-group",
+        "name": "Light",
+        "page": "093fc3aa4ab54438",
+        "width": 6,
+        "height": 1,
+        "order": 2,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "f4897f0ecc5202f4",
+        "type": "ui-group",
+        "name": "Climate",
+        "page": "093fc3aa4ab54438",
+        "width": 6,
+        "height": 1,
+        "order": 3,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "22bbb8765e48133f",
+        "type": "ui-group",
+        "name": "Charts",
+        "page": "093fc3aa4ab54438",
+        "width": 6,
+        "height": 1,
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "b40bb3ebbf75c361",
+        "type": "ui-base",
+        "name": "My Dashboard",
+        "path": "/dashboard",
+        "appIcon": "",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "page",
+        "navigationStyle": "default",
+        "titleBarStyle": "default",
+        "showReconnectNotification": true,
+        "notificationDisplayTime": 1,
+        "showDisconnectNotification": true,
+        "allowInstall": false
+    },
+    {
+        "id": "924154f1673f2de9",
+        "type": "ui-group",
+        "name": "Controls",
+        "page": "9ca9aa8e114e8426",
+        "width": 6,
+        "height": 1,
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "093fc3aa4ab54438",
+        "type": "ui-page",
+        "name": "Sensors",
+        "ui": "b40bb3ebbf75c361",
+        "path": "/sensors",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "e9c6be62ab1a8261",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "tabs": [],
+        "untabbedGroups": "tabs",
+        "order": 2,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "9ca9aa8e114e8426",
+        "type": "ui-page",
+        "name": "Game",
+        "ui": "b40bb3ebbf75c361",
+        "path": "/page2",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "e9c6be62ab1a8261",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "tabs": [],
+        "untabbedGroups": "tabs",
+        "order": 1,
+        "className": "",
+        "visible": true,
+        "disabled": false
+    },
+    {
+        "id": "e9c6be62ab1a8261",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#fcfcfd",
+            "primary": "#0d74ce",
+            "bgPage": "#f9f9fb",
+            "groupBg": "#ffffff",
+            "groupOutline": "#d9d9e0"
+        },
+        "sizes": {
+            "density": "default",
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "4px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "28c5d485b6ab529c",
         "type": "global-config",
         "env": [],
         "modules": {
-            "node-red-node-serialport": "2.1.1"
+            "node-red-node-serialport": "2.1.1",
+            "@flowfuse/node-red-dashboard": "1.39.0"
         }
     }
 ]
